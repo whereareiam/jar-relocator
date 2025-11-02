@@ -1,0 +1,37 @@
+name: Publish Development Build
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute VERSION
+        run: echo "VERSION=${GITHUB_REF##*/}-${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure Maven settings
+        uses: s4u/maven-settings-action@v4.0.0
+        with:
+          servers: |
+            [{
+              "id": "whereareiam-development",
+              "username": "${{ secrets.PUBLISH_USER }}",
+              "password": "${{ secrets.PUBLISH_TOKEN }}"
+            }]
+
+      - name: Publish to repository
+        run: mvn -B clean deploy -Drevision=${{ env.VERSION }} -DaltDeploymentRepository=whereareiam-development::https://maven.whereareiam.me/development

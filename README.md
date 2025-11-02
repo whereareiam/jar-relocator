@@ -1,25 +1,78 @@
 # jar-relocator
-[![Javadocs](https://javadoc.io/badge/me.lucko/jar-relocator.svg)](https://javadoc.io/doc/me.lucko/jar-relocator)
-[![Maven Central](https://img.shields.io/maven-metadata/v/https/repo1.maven.org/maven2/me/lucko/jar-relocator/maven-metadata.xml.svg?label=maven%20central&colorB=brightgreen)](https://search.maven.org/artifact/me.lucko/jar-relocator)
 
-A Java program to relocate classes within a jar archive using ASM. (effectively a standalone implementation of the relocation functionality provided by the [maven-shade-plugin](https://maven.apache.org/plugins/maven-shade-plugin/).)
+> This is a maintained fork of [lucko/jar-relocator](https://github.com/lucko/jar-relocator).
 
-Shading allows Java developers to include both their app *and* library dependencies in one "uber" jar archive. This means dependencies are always available without needing to append them onto the classpath manually. However, this can cause problems if duplicate copies of the same class are on the classpath at the same time.
+A Java program to relocate classes within a jar archive using ASM. (effectively a standalone implementation of the
+relocation functionality provided by the [maven-shade-plugin](https://maven.apache.org/plugins/maven-shade-plugin/).)
 
-To address this issue, you can relocate the "shaded" classes to your own package/namespace in order to prevent conflicts.
+Shading allows Java developers to include both their app *and* library dependencies in one "uber" jar archive. This
+means dependencies are always available without needing to append them onto the classpath manually. However, this can
+cause problems if duplicate copies of the same class are on the classpath at the same time.
+
+To address this issue, you can relocate the "shaded" classes to your own package/namespace in order to prevent
+conflicts.
 
 ### Why not just use the maven-shade-plugin?
 
 If you can relocate at build time - you should.
 
-However, there are times where you might want to relocate at runtime, or at some other stage. My usecase is the app downloading dependencies dynamically from a repository on first startup, and needing to relocate then.
+However, there are times where you might want to relocate at runtime, or at some other stage. My usecase is the app
+downloading dependencies dynamically from a repository on first startup, and needing to relocate then.
 
 ### Usage
 
-jar-relocator is [available from Maven Central, group id: `me.lucko`, artifact id: `jar-relocator`](https://search.maven.org/artifact/me.lucko/jar-relocator).
+jar-relocator is available from the whereareiam Maven repository.
 
-jar relocator has two dependencies: ASM and ASM Commons.
+#### Maven
 
+Add the repository to your `pom.xml`:
+
+```xml
+
+<repositories>
+    <repository>
+        <id>whereareiam-releases</id>
+        <url>https://maven.whereareiam.me/release</url>
+    </repository>
+</repositories>
+```
+
+Add the dependency:
+
+```xml
+
+<dependency>
+    <groupId>me.lucko</groupId>
+    <artifactId>jar-relocator</artifactId>
+    <version>1.9</version>
+</dependency>
+```
+
+#### Gradle (Kotlin DSL)
+
+```kotlin
+repositories {
+    maven("https://maven.whereareiam.me/release")
+}
+
+dependencies {
+    implementation("me.lucko:jar-relocator:1.9")
+}
+```
+
+#### Gradle (Groovy DSL)
+
+```groovy
+repositories {
+    maven {
+        url 'https://maven.whereareiam.me/release'
+    }
+}
+
+dependencies {
+    implementation 'me.lucko:jar-relocator:1.9'
+}
+```
 
 ```java
 import me.lucko.jarrelocator.JarRelocator;
@@ -32,22 +85,22 @@ import java.util.List;
 
 public class Bootstrap {
 
-    public static void main(String[] args) {
-        File input = new File("input.jar");
-        File output = new File("output.jar");
+	public static void main(String[] args) {
+		File input = new File("input.jar");
+		File output = new File("output.jar");
 
-        List<Relocation> rules = new ArrayList<>();
-        rules.add(new Relocation("com.google.common", "me.lucko.test.lib.guava"));
-        rules.add(new Relocation("com.google.gson", "me.lucko.test.lib.gson"));
+		List<Relocation> rules = new ArrayList<>();
+		rules.add(new Relocation("com.google.common", "me.lucko.test.lib.guava"));
+		rules.add(new Relocation("com.google.gson", "me.lucko.test.lib.gson"));
 
-        JarRelocator relocator = new JarRelocator(input, output, rules);
+		JarRelocator relocator = new JarRelocator(input, output, rules);
 
-        try {
-            relocator.run();
-        } catch (IOException e) {
-            throw new RuntimeException("Unable to relocate", e);
-        }
-    }
+		try {
+			relocator.run();
+		} catch (IOException e) {
+			throw new RuntimeException("Unable to relocate", e);
+		}
+	}
 
 }
 ```
